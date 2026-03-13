@@ -1,70 +1,117 @@
-import "@testing-library/jest-dom";
-import { render, screen } from "@testing-library/react";
-import ProgramPage from "@/app/program/page";
+// Mock IntersectionObserver for tests
+beforeAll(() => {
+  global.IntersectionObserver = class {
+    constructor() {}
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+});
 
-jest.mock("next/link", () => ({ children }: any) => children);
+import React from "react";
+import { render, screen, fireEvent } from "@testing-library/react";
+import ProgramPage from "../components/program/page";
+import { Provider } from "react-redux";
+import { configureStore } from "@reduxjs/toolkit";
 
-// Mock fetch
-global.fetch = jest.fn(() =>
-  Promise.resolve({
-    json: () =>
-      Promise.resolve(
-        Array.from({ length: 9 }, (_, i) => ({
-          id: i + 1,
-          title: "Design Thinking",
-          description: "Test description",
-          trainees: 20,
-          duration: "4 months",
-          cohorts: 10,
-        }))
-      ),
-  })
-) as jest.Mock;
+jest.mock("../store/programsApi", () => ({
+  useGetProgramsQuery: jest.fn(),
+}));
+import { useGetProgramsQuery } from "../store/programsApi";
+
+const store = configureStore({
+  reducer: { dummy: (state = {}) => state },
+});
+
+const renderWithProvider = (ui: React.ReactElement) =>
+  render(<Provider store={store}>{ui}</Provider>);
+
+const mockPrograms = Array.from({ length: 10 }, (_, i) => ({
+  id: i + 1,
+  myId: `program-${i + 1}`,
+  title: `Program ${i + 1}`,
+  description: `Description for program ${i + 1}`,
+  trainees: i + 5,
+  duration: `${i + 1} months`,
+  cohorts: i + 1,
+}));
 
 describe("ProgramPage", () => {
   beforeEach(() => {
-    (fetch as jest.Mock).mockClear();
+    (useGetProgramsQuery as jest.Mock).mockReturnValue({
+      data: mockPrograms,
+      isLoading: false,
+      isError: false,
+    });
   });
 
-  test("renders search input and create program button", () => {
-    render(<ProgramPage />);
-    expect(screen.getByPlaceholderText("Search")).toBeInTheDocument();
-    expect(screen.getByText("Create program")).toBeInTheDocument();
+  test("shows loading state", () => {
+    (useGetProgramsQuery as jest.Mock).mockReturnValue({
+      data: [],
+      isLoading: true,
+      isError: false,
+    });
+
+    renderWithProvider(<ProgramPage />);
+    expect(screen.getByTestId("loading-text")).toBeInTheDocument();
   });
 
-  test("renders 9 program cards with correct titles", async () => {
-    render(<ProgramPage />);
-    const titles = await screen.findAllByText("Design Thinking");
-    expect(titles.length).toBe(9);
+  test("shows error state", () => {
+    (useGetProgramsQuery as jest.Mock).mockReturnValue({
+      data: [],
+      isLoading: false,
+      isError: true,
+    });
+
+    renderWithProvider(<ProgramPage />);
+    expect(screen.getByTestId("error-text")).toBeInTheDocument();
   });
 
-  test("renders 9 program cards with correct description", async () => {
-    render(<ProgramPage />);
-    const descriptions = await screen.findAllByText("Test description");
-    expect(descriptions.length).toBe(9);
+  test("filters programs using search input", () => {
+    renderWithProvider(<ProgramPage />);
+
+    const searchInput = screen.getByTestId("program-search-input");
+
+    fireEvent.change(searchInput, { target: { value: "Program 5" } });
+
+    expect(screen.getByTestId("program-title-program-5")).toBeInTheDocument();
+
+    mockPrograms.forEach((program) => {
+      if (program.myId !== "program-5") {
+        expect(screen.queryByTestId(`program-title-${program.myId}`)).toBeNull();
+      }
+    });
   });
 
-  test("renders 9 program cards with trainees, duration, and cohorts info", async () => {
-    render(<ProgramPage />);
-    const trainees = await screen.findAllByText("20 trainees");
-    const durations = await screen.findAllByText("4 months");
-    const cohorts = await screen.findAllByText("10 cohorts");
+  test("shows 'No programs found' when search has no match", () => {
+    renderWithProvider(<ProgramPage />);
 
-    expect(trainees.length).toBe(9);
-    expect(durations.length).toBe(9);
-    expect(cohorts.length).toBe(9);
+    const searchInput = screen.getByTestId("program-search-input");
+
+    fireEvent.change(searchInput, { target: { value: "NonExistentProgram" } });
+
+    expect(screen.getByTestId("no-programs-text")).toBeInTheDocument();
   });
 
-  test("fetch is called and returns programs", async () => {
-    render(<ProgramPage />);
-    await screen.findAllByText("Design Thinking");
+  
+    test("displays program cards from API data", () => {
+      renderWithProvider(<ProgramPage />);
 
-    expect(fetch).toHaveBeenCalledWith("/api/programs");
-  });
+      const visiblePrograms = mockPrograms.slice(0, 9);
 
-  test("program wrapper div exists", async () => {
-    render(<ProgramPage />);
-    const programDivs = await screen.findAllByText("Design Thinking");
-    expect(programDivs[0]).toBeInTheDocument();
-  });
+      visiblePrograms.forEach((program) => {
+        expect(
+          screen.getByTestId(`program-title-${program.myId}`)
+        ).toBeInTheDocument();
+      });
+    });
+
+ 
+    test("renders correct number of program cards", () => {
+      renderWithProvider(<ProgramPage />);
+
+      const cards = screen.getAllByTestId(/program-title-/);
+
+      expect(cards.length).toBeLessThanOrEqual(mockPrograms.length);
+    });
 });

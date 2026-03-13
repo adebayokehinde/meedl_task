@@ -27,19 +27,20 @@ export default function Sidebar() {
   return (
     <>
       
-      <aside className="hidden md:flex w-66 h-screen border-r border-gray-200 flex-col justify-between pt-8 pb-8 px-5 bg-white fixed">
+      <aside className="hidden md:flex flex-col justify-between fixed top-0 left-0 h-screen w-66 border-r border-gray-200 py-8 px-5 bg-white">
         <div>
-          <div className="mb-12 flex">
+          <div className="mb-12 -mt-4 flex">
             <Image src="/Meedle Logo Primary Main 1.png" alt="Logo" width={120} height={40} priority />
           </div>
+
           <nav className="flex flex-col gap-2">
-            {menuItems.map((item, index) => {
+            {menuItems.map((item, idx) => {
               const Icon = item.icon;
               const isActive = pathname === item.route;
               return (
-                <Link key={index} href={item.route}>
-                  <div className={`flex items-center gap-3 w-full px-3 py-2 rounded-lg transition-colors ${
-                    isActive ? "bg-gray-100 text-[#101828] font-semibold" : "text-gray-700 z-1000 hover:bg-gray-100"
+                <Link key={idx} href={item.route}>
+                  <div className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
+                    isActive ? "bg-gray-100 text-[#101828] font-semibold" : "text-gray-700 hover:bg-gray-100"
                   }`}>
                     <Icon className="text-lg" />
                     <span className="font-medium">{item.label}</span>
@@ -51,11 +52,11 @@ export default function Sidebar() {
         </div>
 
         <div className="flex flex-col gap-3">
-          {bottomItems.map((item, index) => {
+          {bottomItems.map((item, idx) => {
             const Icon = item.icon;
             return (
-              <Link key={index} href={item.route}>
-                <div className="flex items-center gap-3 w-full px-3 py-2 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors">
+              <Link key={idx} href={item.route}>
+                <div className="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors">
                   <Icon className="text-lg" />
                   <span className="font-medium">{item.label}</span>
                 </div>
@@ -73,29 +74,27 @@ export default function Sidebar() {
         </div>
       </aside>
 
-      {/* Mobile Header */}
-      <div className="flex md:hidden justify-between items-center bg-white border-b border-gray-200 px-4 py-3 fixed top-0 left-0 w-full z-50 shadow">
+      {/* Mobile Sidebar */}
+      <div className="md:hidden flex justify-between items-center bg-white border-b border-gray-200 px-4 py-3 fixed top-0 left-0 w-full z-50 shadow">
         <Image src="/Meedle Logo Primary Main 1.png" alt="Logo" width={120} height={40} />
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           className="text-gray-700 text-2xl"
-          aria-label="Toggle menu"
         >
           {mobileMenuOpen ? <FiX /> : <FiMenu />}
         </button>
       </div>
 
-      
       {mobileMenuOpen && (
-        <div className="md:hidden z-1000 fixed top-16 left-0 w-full h-[calc(100vh-4rem)] bg-white z-40 overflow-y-auto shadow-lg">
+        <div className="md:hidden fixed top-16 left-0 w-full h-[calc(100vh-4rem)] bg-white z-40 overflow-y-auto shadow-lg">
           <nav className="flex flex-col gap-3 px-4 py-6">
-            {menuItems.map((item, index) => {
+            {menuItems.map((item, idx) => {
               const Icon = item.icon;
               const isActive = pathname === item.route;
               return (
-                <Link key={index} href={item.route} onClick={() => setMobileMenuOpen(false)}>
-                  <div className={`flex items-center gap-3 w-full px-3 py-2 rounded-lg transition-colors ${
-                    isActive ? "bg-gray-100 text-[#101828] font-semibold" : "text-gray-700 z-1000 hover:bg-gray-100"
+                <Link key={idx} href={item.route} onClick={() => setMobileMenuOpen(false)}>
+                  <div className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
+                    isActive ? "bg-gray-100 text-[#101828] font-semibold" : "text-gray-700 hover:bg-gray-100"
                   }`}>
                     <Icon className="text-lg" />
                     <span className="font-medium">{item.label}</span>
@@ -105,11 +104,11 @@ export default function Sidebar() {
             })}
 
             <div className="border-t border-gray-200 mt-4 pt-4 flex flex-col gap-3">
-              {bottomItems.map((item, index) => {
+              {bottomItems.map((item, idx) => {
                 const Icon = item.icon;
                 return (
-                  <Link key={index} href={item.route} onClick={() => setMobileMenuOpen(false)}>
-                    <div className="flex items-center gap-3 w-full px-3 py-2 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors">
+                  <Link key={idx} href={item.route} onClick={() => setMobileMenuOpen(false)}>
+                    <div className="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors">
                       <Icon className="text-lg" />
                       <span className="font-medium">{item.label}</span>
                     </div>
